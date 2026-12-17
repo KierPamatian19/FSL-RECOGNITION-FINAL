@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+models/*.pkl
+models/*.task
+dataset/processed/*.csv
+results/

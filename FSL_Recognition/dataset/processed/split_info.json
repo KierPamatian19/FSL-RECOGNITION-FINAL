@@ -1,0 +1,248 @@
+{
+  "created_at": "2026-12-07T10:34:36",
+  "feature_set_version": "hands_face_v1",
+  "split_mode_requested": "auto",
+  "split_mode_used": "participant",
+  "split_description": "participant-independent (whole participants held out)",
+  "leaky": false,
+  "participant_independent": true,
+  "random_state": 42,
+  "test_fraction": 0.2,
+  "val_fraction": 0.2,
+  "class_names_trained": [
+    "salamat",
+    "kumusta",
+    "oo",
+    "hindi",
+    "magandang_umaga",
+    "magandang_tanghali",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z"
+  ],
+  "classes_without_data": [
+    "magandang_hapon",
+    "magandang_gabi"
+  ],
+  "n_participants": 3,
+  "participants": [
+    "P01",
+    "P03",
+    "p01"
+  ],
+  "n_takes": 169,
+  "face_coverage": 0.9783037475345168,
+  "samples_per_class_and_split": {
+    "salamat": {
+      "train": 480,
+      "val": 0,
+      "test": 0
+    },
+    "kumusta": {
+      "train": 420,
+      "val": 0,
+      "test": 0
+    },
+    "oo": {
+      "train": 270,
+      "val": 0,
+      "test": 0
+    },
+    "hindi": {
+      "train": 330,
+      "val": 0,
+      "test": 0
+    },
+    "magandang_umaga": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "magandang_tanghali": {
+      "train": 60,
+      "val": 0,
+      "test": 0
+    },
+    "a": {
+      "train": 210,
+      "val": 0,
+      "test": 0
+    },
+    "b": {
+      "train": 150,
+      "val": 0,
+      "test": 0
+    },
+    "c": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "d": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "e": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "f": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "g": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "h": {
+      "train": 90,
+      "val": 0,
+      "test": 60
+    },
+    "i": {
+      "train": 60,
+      "val": 0,
+      "test": 60
+    },
+    "j": {
+      "train": 60,
+      "val": 0,
+      "test": 60
+    },
+    "k": {
+      "train": 180,
+      "val": 0,
+      "test": 0
+    },
+    "l": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "m": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "n": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "o": {
+      "train": 150,
+      "val": 0,
+      "test": 0
+    },
+    "p": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "q": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "r": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "s": {
+      "train": 150,
+      "val": 0,
+      "test": 0
+    },
+    "t": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "u": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "v": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "w": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "x": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "y": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    },
+    "z": {
+      "train": 120,
+      "val": 0,
+      "test": 0
+    }
+  },
+  "participants_per_split": {
+    "train": [
+      "P01",
+      "P03"
+    ],
+    "val": [],
+    "test": [
+      "p01"
+    ]
+  },
+  "warnings": [
+    "No data for: magandang_hapon, magandang_gabi. These classes will NOT be learned.",
+    "No test samples for: salamat, kumusta, oo, hindi, magandang_umaga, magandang_tanghali, a, b, c, d, e, f, g, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z. Their scores cannot be measured.",
+    "No validation split (too few groups). Training uses fixed settings, so this does not block training."
+  ],
+  "raw_file_problems": [
+    "salamat/P01_20261204-141748.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "salamat/P02_20261204-142429.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "salamat/TEST01_20261124-193944.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "kumusta/P01_20261204-141748.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "kumusta/P02_20261204-142429.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "kumusta/TEST01_20261124-193944.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "oo/P01_20261204-141748.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "oo/P02_20261204-142429.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "oo/TEST01_20261124-193944.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "hindi/P01_20261204-141748.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw.",
+    "hindi/TEST01_20261124-193944.csv: recorded with the older hands-only feature set (no face numbers), which cannot be used with the current set (hands_face_v1). File skipped: record again, or move it out of dataset/raw."
+  ]
+}
