@@ -43,7 +43,6 @@ button.small{padding:6px 14px;font-size:.95rem}
 .bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar div{height:100%;width:0;background:var(--sun);transition:width .15s}
 .meta{color:var(--mute);font-size:.95rem;margin:8px 0 0}
 .note{border-left:4px solid var(--warn);padding:8px 12px;background:#fff8ea;margin-bottom:16px;border-radius:0 8px 8px 0}
-#admin .note{margin:12px 0}
 .err{color:var(--red);font-weight:700}
 /* classes, history */
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none;max-height:120px;overflow:auto}
@@ -75,11 +74,6 @@ ol#hist{margin:8px 0 0;padding-left:22px;max-height:150px;overflow:auto}
 .setrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .setrow label{min-width:200px;font-weight:700}
 .setrow input[type=range]{flex:1;min-width:140px}
-/* admin */
-.adminform{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.adminform .field{flex:1;min-width:180px;max-width:320px}
-pre.report{white-space:pre;overflow:auto;max-height:340px;font-size:.8rem;line-height:1.4;background:#f6f8fc;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0 0}
-.status{white-space:pre-line;margin:8px 0 0;font-weight:700}
 @media(max-width:760px){
   .grid{grid-template-columns:1fr}
   main{padding:16px 12px 40px}
@@ -97,7 +91,7 @@ pre.report{white-space:pre;overflow:auto;max-height:340px;font-size:.8rem;line-h
 <body>
 <main>
 <h1>FSL Sign Recognition</h1>
-<p class="sub">A research prototype that recognizes Filipino Sign Language signs from your webcam. <a href="#admin" id="goAdmin">Admin: train the model</a></p>
+<p class="sub">A research prototype that recognizes Filipino Sign Language signs from your webcam.</p>
 <div id="demoNote" class="note" hidden>Demo mode: the signs shown are simulated, not real recognition.</div>
 
 <!-- USERNAME: only for greeting you. No account, no password; kept in this browser only. -->
@@ -203,6 +197,11 @@ pre.report{white-space:pre;overflow:auto;max-height:340px;font-size:.8rem;line-h
     </div>
     <p class="meta" style="margin-top:0">Below it, the sign is shown as “Uncertain”. 70% is only a starting value.</p>
     <div class="setrow">
+      <label for="smooth">Smoothing (frames)</label>
+      <input id="smooth" class="field" type="number" min="1" max="30" value="5" style="width:90px">
+    </div>
+    <p class="meta" style="margin-top:0">1 = off. Higher = steadier but slower to react.</p>
+    <div class="setrow">
       <label for="stab">Frames before a sign is added to Recent signs</label>
       <input id="stab" class="field" type="number" min="1" max="30" value="5" style="width:90px">
     </div>
@@ -220,106 +219,53 @@ pre.report{white-space:pre;overflow:auto;max-height:340px;font-size:.8rem;line-h
   </div>
 </section>
 
-<!-- 3. ADMIN (research team only) -->
-<section id="admin" class="card">
-  <details id="adminBox" style="border-top:0;padding-top:0;margin:0">
-    <summary>Admin tools: train the model (research team only)</summary>
-    <p class="note"><b>Please refrain from putting unnecessary sign language that could affect the authenticity of FSL, as we respect our Deaf community.</b></p>
-
-    <div id="adminLogin">
-      <p>These tools are limited to the research team. To get access, please <b>contact the admin</b> for the password: <mark>juvylyn.puliran@cvsu.edu.ph</mark></p>
-      <div class="adminform">
-        <label for="adminPass" class="meta" style="margin:0">Password</label>
-        <input id="adminPass" class="field" type="password" autocomplete="off">
-        <button id="adminLoginBtn" class="small">Log in</button>
-      </div>
-      <p id="adminMsg" class="err" role="alert"></p>
-    </div>
-
-    <div id="adminTools" hidden>
-      <div class="userrow">
-        <b>Admin tools unlocked.</b>
-        <button id="logoutBtn" class="ghost small">Log out</button>
-      </div>
-
-      <h3>Record training data</h3>
-      <p class="meta" style="margin-top:0">Start the camera above first. Only numbers are saved (hand landmarks and 24 facial-expression scores), no images or video. Use an anonymous code such as P01, never a real name, and use the same hand for every take.</p>
-      <label class="opt"><input type="checkbox" id="recConsent"><span>The participant gave consent, including for the facial-expression numbers, and I am using an anonymous code.</span></label>
-      <div class="adminform">
-        <label for="recPart" class="meta" style="margin:0">Participant code</label>
-        <input id="recPart" class="field" type="text" value="P01" maxlength="20" autocomplete="off" spellcheck="false" style="max-width:140px">
-        <button id="recStart" class="small">Start recording session</button>
-      </div>
-      <div id="recBox" hidden>
-        <div class="adminform">
-          <label for="recClass" class="meta" style="margin:0">Sign to record</label>
-          <select id="recClass" class="field"></select>
-          <button id="recTake" class="small">Start take</button>
-          <button id="recUndo" class="ghost small">Undo last take</button>
-          <button id="recEnd" class="danger small">End session</button>
-        </div>
-        <p id="recStatus" class="status"></p>
-      </div>
-      <p id="recMsg" class="err" role="alert"></p>
-
-      <h3>Train, evaluate and compare</h3>
-      <div class="adminform">
-        <label for="viewSel" class="meta" style="margin:0">Features for training</label>
-        <select id="viewSel" class="field" style="flex:none"></select>
-        <button id="trainBtn" class="small">Train model</button>
-        <button id="evalBtn" class="ghost small">Evaluate model</button>
-        <button id="cmpBtn" class="ghost small">Compare features</button>
-      </div>
-      <p class="meta">hands = baseline; hands_face adds facial expression. Training replaces the saved model and the new one is used right away. Results with fewer than 3 participants are optimistic and must not be reported as research results.</p>
-      <p id="taskState" class="status"></p>
-      <pre id="report" class="report" hidden></pre>
-    </div>
-  </details>
-</section>
 </main>
 
+<script src="forest.js"></script>
+<script src="fslcore.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEMO = new URLSearchParams(location.search).has("demo");
+const USE_GPU = new URLSearchParams(location.search).has("gpu");   // ?gpu=1 tries the graphics chip (CPU is the default)
 const CONSENT_VERSION = "2026-12-v1";   // change it whenever the notice text changes
-// threshold: null = use the server's value until the user chooses one
+
+// Where the MediaPipe library for the browser comes from. The first address that loads is used.
+// The last one is an optional copy inside this site (public/mediapipe/vision_bundle.mjs and public/mediapipe/wasm/).
+const MEDIAPIPE_BASES = [
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21",
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision",
+  "mediapipe",
+];
+const HAND_MODEL = "models/hand_landmarker.task";
+const FACE_MODEL = "models/face_landmarker.task";
+const MIRRORED = true;                   // frames are flipped like a mirror before detection (MIRROR_PREVIEW in config.py)
+
+// defaults = config.py: CONFIDENCE_THRESHOLD 0.60, PREDICTION_SMOOTHING_WINDOW 5
 const S = { face: false, running: false, stream: null, last: "", stable: 0,
-            threshold: null, stableFrames: 5, skeleton: true, record: false, serverThreshold: 0.7 };
-let W = 320, H = 240;                    // frame size sent to the server (smaller = faster)
-const cv = document.createElement("canvas");
+            threshold: 0.60, smoothing: 5, stableFrames: 5, skeleton: true };
+const FW = 640, FH = 480;                // the frame the detectors see (the same size as the project's webcam frames)
+const cv = document.createElement("canvas"); cv.width = FW; cv.height = FH;
 const ctx = cv.getContext("2d");
-function sizeCanvas(w, h) {              // the mirror is re-applied whenever the size changes
-  if (cv.width === w && cv.height === h) return;
-  cv.width = w; cv.height = h; W = w; H = h;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.translate(W, 0); ctx.scale(-1, 1); // mirror, because the model was trained on MIRRORED frames
-}
-sizeCanvas(320, 240);
+ctx.translate(FW, 0); ctx.scale(-1, 1);  // mirror, because the model was trained on MIRRORED frames
 
 if (DEMO) $("demoNote").hidden = false;
 const show = id => ["consent", "declined", "app"].forEach(s => $(s).hidden = s !== id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const post = (url, body, type) => fetch(url, { method: "POST", body, headers: type ? { "Content-Type": type } : {} });
-const thr = () => S.threshold !== null ? S.threshold : S.serverThreshold;
-
-async function api(url, body) {          // JSON helper: GET without a body, POST with one
-  const res = await fetch(url, body === undefined ? {} :
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  let data = {};
-  try { data = await res.json(); } catch (e) { /* not JSON */ }
-  if (!res.ok) { const err = new Error(data.error || "Server error"); err.status = res.status; throw err; }
-  return data;
-}
 
 // ---------------------------------------------------------------- consent
 // Agree button needs the age box AND the camera/hands box. The face box is optional.
 const gate = () => $("agree").disabled = !($("cAge").checked && $("cHands").checked);
 ["cAge", "cHands"].forEach(id => $(id).addEventListener("change", gate));
 
+// The record of the choice (with the time) is kept in THIS browser only. Nothing is sent anywhere.
 function logConsent(action) {
-  if (DEMO) return Promise.resolve();
-  return post("/api/consent", JSON.stringify({ action, version: CONSENT_VERSION,
-    hands: $("cHands").checked, face: $("cFace").checked }), "application/json");
+  try {
+    const log = JSON.parse(localStorage.getItem("fslConsentLog") || "[]");
+    log.push({ time: new Date().toISOString(), version: CONSENT_VERSION, action,
+               hands: $("cHands").checked, face: $("cFace").checked });
+    localStorage.setItem("fslConsentLog", JSON.stringify(log.slice(-50)));
+  } catch (e) { /* the browser blocked storage */ }
+  return Promise.resolve();
 }
 
 $("decline").onclick = () => show("declined");
@@ -328,9 +274,9 @@ $("again").onclick = () => show("consent");
 $("agree").onclick = async () => {
   S.face = $("cFace").checked;
   $("err").textContent = "";
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {   // happens on plain http from a phone
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     alert("This browser will not open the camera on this address. Open the page with https:// " +
-          "(or on the computer itself at 127.0.0.1), and use an up-to-date browser.");
+          "and use an up-to-date browser.");
     return;
   }
   try {
@@ -346,11 +292,11 @@ $("agree").onclick = async () => {
   $("video").srcObject = S.stream;
   show("app");
   $("state").textContent = S.face ? "Hand and face detection on." : "Hands only. Face detection is off.";
-  listCameras();
   resetExpression(S.face ? "-" : "Off. You did not allow face detection.");
-  refreshStatus();
+  listCameras();
   keepAwake(true);
-  S.running = true; DEMO ? demoLoop() : loop();
+  S.running = true;
+  DEMO ? demoLoop() : startRecognition();
 };
 
 // keep a phone screen awake while the camera is on (not every browser supports it)
@@ -365,7 +311,6 @@ async function keepAwake(on) {
 function stopCamera() {
   S.running = false;
   keepAwake(false);
-  if (S.record) endRecordSession(true);
   if (S.stream) S.stream.getTracks().forEach(t => t.stop());     // turns the webcam light off
   S.stream = null; $("video").srcObject = null;
   drawSkeleton(null);
@@ -380,13 +325,10 @@ $("withdraw").onclick = async () => {
   ["cAge", "cHands", "cFace"].forEach(id => $(id).checked = false); gate();
   show("consent");
 };
-window.addEventListener("pagehide", () => {
-  if (S.record) navigator.sendBeacon("/api/admin/record/stop", new Blob(["{}"], { type: "application/json" }));
-  stopCamera();
-});
+window.addEventListener("pagehide", stopCamera);
 
 // ---------------------------------------------------------------- username: personalization only
-// No account. Kept in this browser, never sent to the server.
+// No account. Kept in this browser, never sent anywhere.
 const NAME_KEY = "fslUsername";
 const NAME_RE = /^[\p{L}\p{N} _.-]{1,20}$/u;       // 1 to 20 letters, numbers, spaces, dots, dashes, underscores
 let username = "";
@@ -430,22 +372,31 @@ const SET_KEY = "fslSettings";
 try {
   const saved = JSON.parse(localStorage.getItem(SET_KEY) || "{}");
   if (typeof saved.threshold === "number" && saved.threshold >= 0 && saved.threshold <= 1) S.threshold = saved.threshold;
+  if (Number.isInteger(saved.smoothing) && saved.smoothing >= 1 && saved.smoothing <= 30) S.smoothing = saved.smoothing;
   if (Number.isInteger(saved.stableFrames) && saved.stableFrames >= 1 && saved.stableFrames <= 30) S.stableFrames = saved.stableFrames;
   if (typeof saved.skeleton === "boolean") S.skeleton = saved.skeleton;
 } catch (e) { /* no saved settings */ }
 function saveSettings() {
-  try { localStorage.setItem(SET_KEY, JSON.stringify({ threshold: S.threshold, stableFrames: S.stableFrames, skeleton: S.skeleton })); }
+  try { localStorage.setItem(SET_KEY, JSON.stringify({ threshold: S.threshold, smoothing: S.smoothing, stableFrames: S.stableFrames, skeleton: S.skeleton })); }
   catch (e) { /* the browser blocked storage */ }
 }
 function syncSettings() {
-  $("thr").value = Math.round(thr() * 100); $("thrVal").textContent = Math.round(thr() * 100) + "%";
-  $("stab").value = S.stableFrames; $("skel").checked = S.skeleton;
+  $("thr").value = Math.round(S.threshold * 100); $("thrVal").textContent = Math.round(S.threshold * 100) + "%";
+  $("smooth").value = S.smoothing; $("stab").value = S.stableFrames; $("skel").checked = S.skeleton;
 }
-$("thr").oninput = () => { S.threshold = Number($("thr").value) / 100; $("thrVal").textContent = $("thr").value + "%"; saveSettings(); };
-$("stab").onchange = () => {
-  const n = Math.round(Number($("stab").value));
-  S.stableFrames = n >= 1 && n <= 30 ? n : 5; $("stab").value = S.stableFrames; saveSettings();
+function wholeNumber(input, fallback) {
+  const n = Math.round(Number(input.value));
+  return n >= 1 && n <= 30 ? n : fallback;
+}
+$("thr").oninput = () => {
+  S.threshold = Number($("thr").value) / 100; $("thrVal").textContent = $("thr").value + "%";
+  if (engine && engine.predictor) engine.predictor.threshold = S.threshold; saveSettings();
 };
+$("smooth").onchange = () => {
+  S.smoothing = wholeNumber($("smooth"), 5); $("smooth").value = S.smoothing;
+  if (engine && engine.predictor) engine.predictor.setSmoothing(S.smoothing); saveSettings();
+};
+$("stab").onchange = () => { S.stableFrames = wholeNumber($("stab"), 5); $("stab").value = S.stableFrames; saveSettings(); };
 $("skel").onchange = () => { S.skeleton = $("skel").checked; saveSettings(); if (!S.skeleton) drawSkeleton(null); };
 syncSettings();
 
@@ -472,57 +423,130 @@ $("camSel").onchange = async () => {
   } catch (e) { $("err").textContent = "Could not switch camera: " + e.message; }
 };
 
-// ---------------------------------------------------------------- the recognition loop
-// Send the same part of the picture that is shown: the centre 4:3 area, so any phone shape works.
+// ---------------------------------------------------------------- loading the model and MediaPipe (once)
+let engine = null;
+const note = text => { $("modelNote").textContent = text; };
+
+async function importMediaPipe() {
+  let lastError = null;
+  for (const base of MEDIAPIPE_BASES) {
+    try {
+      const mod = await import(new URL(base + "/vision_bundle.mjs", location.href).href);
+      return { mod, wasm: new URL(base + "/wasm", location.href).href };
+    } catch (e) { lastError = e; }
+  }
+  throw lastError || new Error("MediaPipe could not be loaded");
+}
+
+async function ensureEngine() {
+  if (!engine) engine = { forest: null, predictor: null, mod: null, fileset: null, hand: null, face: null, faceFailed: false };
+  const e = engine;
+  if (!e.forest) {
+    note("Loading the sign model…");
+    e.forest = await FSLForest.load("model.json");
+    e.predictor = new FSLCore.Predictor(e.forest, { threshold: S.threshold, smoothing: S.smoothing });
+    showClasses(e.forest.classes);
+  }
+  if (!e.hand) {
+    note("Loading hand detection… the first time can take a minute on a slow connection.");
+    const lib = await importMediaPipe();
+    e.mod = lib.mod; e.fileset = await e.mod.FilesetResolver.forVisionTasks(lib.wasm);
+    e.hand = await e.mod.HandLandmarker.createFromOptions(e.fileset, {
+      baseOptions: { modelAssetPath: HAND_MODEL, delegate: USE_GPU ? "GPU" : "CPU" },
+      runningMode: "VIDEO", numHands: 2,                              // config.MAX_HANDS
+      minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+    });
+  }
+  if (S.face && !e.face && !e.faceFailed) {                           // the face model is only loaded if the face was allowed
+    note("Loading face detection…");
+    try {
+      e.face = await e.mod.FaceLandmarker.createFromOptions(e.fileset, {
+        baseOptions: { modelAssetPath: FACE_MODEL, delegate: USE_GPU ? "GPU" : "CPU" },
+        runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true,
+        minFaceDetectionConfidence: 0.5, minFacePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+      });
+    } catch (err) {
+      e.faceFailed = true;
+      $("err").textContent = "Face detection could not be loaded, so only the hands are used. (" + err.message + ")";
+    }
+  }
+}
+
+async function startRecognition() {
+  $("sign").textContent = "Loading…"; $("sign").className = "sign no_hand";
+  try { await ensureEngine(); }
+  catch (e) {
+    $("err").textContent = "Could not load the recognition files: " + e.message + ". Check your internet connection and reload the page.";
+    note(""); stopCamera(); $("sign").textContent = "Could not start";
+    return;
+  }
+  note("");
+  if (S.running) loop();
+}
+
+// ---------------------------------------------------------------- the recognition loop (all on this device)
+// Draw the centre 4:3 part of the picture (the part that is shown), mirrored, for the detectors.
 function drawFrame() {
   const v = $("video"), vw = v.videoWidth, vh = v.videoHeight;
   if (!vw || !vh) return false;
   let sw = vw, sh = vw / (4 / 3);
   if (sh > vh) { sh = vh; sw = vh * (4 / 3); }
-  ctx.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, W, H);
+  ctx.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, FW, FH);
   return true;
 }
 
 async function loop() {
+  let lastStamp = -1, next = 0;
   while (S.running) {
-    const t = performance.now();
-    const recording = S.record;
-    if (recording) sizeCanvas(640, 480); else sizeCanvas(320, 240);   // sharper frames while recording training data
-    if (!drawFrame()) { await sleep(100); continue; }
-    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", recording ? 0.85 : 0.7));
+    await new Promise(r => requestAnimationFrame(r));
+    const now = performance.now();
+    if (now < next) continue;
+    next = now + 55;                                                   // at most about 18 frames per second
+    if (!drawFrame()) continue;
+    const stamp = Math.max(lastStamp + 1, Math.round(now)); lastStamp = stamp;   // VIDEO mode needs rising timestamps
     try {
-      const url = "/api/predict?face=" + (S.face ? 1 : 0) + (recording ? "&record=1" : "");
-      const res = await post(url, blob, "image/jpeg");
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Server error");
-      $("err").textContent = ""; render(data);
+      const handResult = engine.hand.detectForVideo(cv, stamp);
+      // the face detector only runs if the participant allowed it
+      const faceResult = S.face && engine.face ? engine.face.detectForVideo(cv, stamp) : null;
+      $("err").textContent = "";
+      process(handResult, faceResult);
     } catch (e) {
-      $("err").textContent = "Cannot reach the recognition server: " + e.message; await sleep(1500);
+      $("err").textContent = "Recognition error: " + e.message; await sleep(1000);
     }
-    await sleep(Math.max(0, 140 - (performance.now() - t)));      // about 7 frames per second, one request at a time
   }
 }
 
+function process(handResult, faceResult) {
+  const hands = FSLCore.convertHandResult(handResult, MIRRORED);
+  const scores = faceResult ? FSLCore.convertFaceResult(faceResult, MIRRORED) : null;
+  const features = FSLCore.extractFull(hands, scores);
+  const p = engine.predictor.predict(features);
+  const facePresent = features[FSLCore.HANDS_VECTOR_SIZE] !== 0;
+  render({
+    status: p.status, label: p.status === "ok" ? p.label : null, best_guess: p.bestGuess, confidence: p.confidence,
+    threshold: S.threshold, hand_present: features[0] !== 0 || features[1] !== 0,
+    hands: hands.map(h => ({ label: h.handedness, points: h.landmarks.map(pt => [pt[0], pt[1]]) })),
+    face_available: !!engine.face, face_detected: S.face ? facePresent : null,
+    expressions: S.face && facePresent ? FSLCore.detectExpressions(scores) : null,
+    expression_scores: S.face && facePresent ? FSLCore.FACE_NAMES.map((n, i) => [n, Math.round(scores[i] * 100)]) : null,
+    expression_threshold: Math.round(FSLCore.EXPRESSION_THRESHOLD * 100),
+  });
+}
+
 function render(d) {
-  const th = thr();
-  let status = d.status, label = d.label || d.best_guess;
-  const c = d.confidence;
-  // the server decides at its own threshold; the page re-judges it with the user's threshold
-  if ((status === "ok" || status === "uncertain") && c != null) status = c >= th ? "ok" : "uncertain";
+  const th = S.threshold, status = d.status, label = d.label || d.best_guess, c = d.confidence;
   const name = status === "ok" ? String(label || "?").replace(/_/g, " ")
-    : status === "uncertain" ? "Uncertain" : status === "no_model" ? "No model" : "No hand";
+    : status === "uncertain" ? "Uncertain" : "No hand";
   $("sign").textContent = name; $("sign").className = "sign " + status;
   $("fill").style.width = c == null ? "0" : Math.round(c * 100) + "%";
   $("conf").textContent = c == null ? "Confidence: –"
     : status === "ok" ? "Confidence: " + (c * 100).toFixed(0) + "%"
     : "Best guess: " + String(d.best_guess || label).replace(/_/g, " ") + " (" + (c * 100).toFixed(0) + "%), below the " + (th * 100).toFixed(0) + "% threshold";
-  $("modelNote").textContent = d.status === "no_model"
-    ? "No trained model yet. Hand detection works, but recognition needs a model. Please contact the admin." : "";
 
   // the hand and the face are reported separately
   const handText = d.hand_present ? "Hand detected" : "No hand";
   if (S.face) {
-    const faceText = d.face_available === false ? "Face detection is not available on this server"
+    const faceText = d.face_available === false ? "Face detection is not available"
       : d.face_detected ? "Face detected" : "No face found. Face toward the camera.";
     $("state").textContent = handText + "  |  " + faceText;
   } else {
@@ -538,12 +562,6 @@ function render(d) {
     S.stable = label === S.last ? S.stable + 1 : 1; S.last = label;
     if (S.stable === S.stableFrames) addHistory(name, c);
   } else { S.last = ""; S.stable = 0; }
-
-  if (d.record) renderRecord(d.record);
-  else if (S.record) {                                // the server no longer has our recording session
-    S.record = false; $("recBox").hidden = true; renderRecord(null);
-    recNote("The recording session ended on the server. Start a new one.");
-  }
 }
 
 // ---------------------------------------------------------------- hand skeleton (drawn over the camera)
@@ -598,7 +616,7 @@ function resetExpression(text) {
 }
 function renderExpressions(d) {
   if (!S.face) return resetExpression("Off. You did not allow face detection.");
-  if (d.face_available === false) return resetExpression("Not available: the face model is missing on the server.");
+  if (d.face_available === false) return resetExpression("Not available: the face model could not be loaded.");
   if (d.face_detected === false) return resetExpression("No face found. Face toward the camera.");
   const list = d.expressions;
   if (!list) return resetExpression("-");
@@ -648,148 +666,19 @@ $("exportCsv").onclick = () => {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-// ---------------------------------------------------------------- admin: login, recording, training
-const A = { enabled: false, loggedIn: false, views: ["hands", "hands_face"], defaultView: "hands" };
-
-$("goAdmin").onclick = () => { $("adminBox").open = true; };
-
-function fillSelect(sel, values, selected) {
-  sel.innerHTML = "";
-  values.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); });
-  if (selected && values.includes(selected)) sel.value = selected;
-}
-
-function renderAdmin() {
-  $("adminLogin").hidden = A.loggedIn;
-  $("adminTools").hidden = !A.loggedIn;
-  if (!A.loggedIn && !A.enabled) $("adminMsg").textContent = "Admin access is not set up on this server yet. Please contact the admin.";
-  fillSelect($("viewSel"), A.views, A.defaultView);
-}
-
-async function refreshStatus() {
-  try {
-    const st = await api("/api/status");
-    S.serverThreshold = st.threshold; if (S.threshold === null) syncSettings();
-    A.enabled = st.admin_enabled; A.loggedIn = st.admin; A.views = st.feature_views || A.views; A.defaultView = st.default_view || "hands";
-    showClasses(st.classes); lastClass = null;
-    renderAdmin();
-    if (A.loggedIn) pollTask();
-  } catch (e) { /* the server is not ready yet */ }
-}
-
-$("adminLoginBtn").onclick = async () => {
-  $("adminMsg").textContent = "";
-  try {
-    await api("/api/admin/login", { password: $("adminPass").value });
-    $("adminPass").value = ""; A.loggedIn = true; renderAdmin(); pollTask();
-  } catch (e) { $("adminMsg").textContent = e.message; }
-};
-$("adminPass").addEventListener("keydown", e => { if (e.key === "Enter") $("adminLoginBtn").click(); });
-$("logoutBtn").onclick = async () => {
-  if (S.record) await endRecordSession(true);
-  try { await api("/api/admin/logout", {}); } catch (e) { /* already logged out */ }
-  A.loggedIn = false; renderAdmin();
-};
-
-// ---- recording training data (the same rules as the desktop app)
-function recNote(text, good) { $("recMsg").className = good ? "meta" : "err"; $("recMsg").textContent = text; }
-function renderRecord(rec) {
-  if (!rec) { $("recStatus").textContent = ""; $("recTake").textContent = "Start take"; return; }
-  let text;
-  if (rec.state === "countdown") text = "Get ready: " + Number(rec.seconds_left || 0).toFixed(1) + " s";
-  else if (rec.state === "recording") text = "RECORDING '" + rec.current_class + "': " + rec.take_samples + "/" + rec.max_take_samples + " samples";
-  else text = (rec.message || "Ready. Choose a sign and click Start take.") +
-    "\nSaved this session: " + rec.saved_total + " | '" + rec.current_class + "' total: " + rec.class_total;
-  $("recStatus").textContent = text;
-  $("recTake").textContent = rec.state === "countdown" ? "Cancel" : rec.state === "recording" ? "Stop and save" : "Start take";
-  $("recClass").disabled = rec.state !== "idle"; $("recUndo").disabled = rec.state !== "idle";
-}
-
-async function startRecordSession(retry) {
-  recNote("");
-  if (!S.running) { recNote("Start the camera first (in the camera section above), then start the session."); return; }
-  if (!$("recConsent").checked) { recNote("Please confirm the participant's consent first."); return; }
-  try {
-    const r = await api("/api/admin/record/session", { participant_id: $("recPart").value.trim(), consent: true });
-    fillSelect($("recClass"), r.classes);
-    S.record = true; $("recBox").hidden = false; renderRecord(r.record);
-  } catch (e) {
-    if (e.status === 409 && !retry) {                  // an old session was left open (for example after a page reload)
-      try { await api("/api/admin/record/stop", {}); } catch (x) { /* ignore */ }
-      return startRecordSession(true);
-    }
-    if (e.status === 401) { A.loggedIn = false; renderAdmin(); }
-    recNote(e.message);
-  }
-}
-async function endRecordSession(quiet) {
-  S.record = false;
-  try {
-    const r = await api("/api/admin/record/stop", {});
-    if (!quiet) recNote("Session ended. Saved " + (r.record ? r.record.saved_total : 0) + " samples.", true);
-  } catch (e) { if (!quiet) recNote(e.message); }
-  $("recBox").hidden = true; renderRecord(null);
-}
-$("recStart").onclick = () => startRecordSession(false);
-$("recEnd").onclick = () => endRecordSession(false);
-$("recTake").onclick = async () => {
-  recNote("");
-  try { renderRecord((await api("/api/admin/record/take", { class_name: $("recClass").value })).record); }
-  catch (e) { recNote(e.message); }
-};
-$("recUndo").onclick = async () => {
-  try { renderRecord((await api("/api/admin/record/undo", {})).record); }
-  catch (e) { recNote(e.message); }
-};
-
-// ---- train / evaluate / compare features (run in the background on the server)
-let taskTimer = null;
-function watchTask() { if (!taskTimer) taskTimer = setInterval(pollTask, 1500); }
-async function pollTask() {
-  try {
-    const t = await api("/api/admin/task");
-    const busy = !!t.running;
-    ["trainBtn", "evalBtn", "cmpBtn"].forEach(id => $(id).disabled = busy);
-    if (busy) { $("taskState").textContent = t.running + " is running. This can take a minute…"; watchTask(); return; }
-    if (taskTimer) { clearInterval(taskTimer); taskTimer = null; }
-    if (t.result) {
-      $("taskState").textContent = t.result.name + (t.result.success ? " finished." : " FAILED.");
-      $("report").textContent = t.result.message; $("report").hidden = false;
-      if (t.result.name === "Training" && t.result.success) { $("taskState").textContent += " The new model is now in use."; refreshStatus(); }
-    }
-  } catch (e) {
-    if (taskTimer) { clearInterval(taskTimer); taskTimer = null; }
-    if (e.status === 401) { A.loggedIn = false; renderAdmin(); } else $("taskState").textContent = e.message;
-  }
-}
-async function runTask(kind) {
-  $("taskState").textContent = ""; $("report").hidden = true;
-  try { await api("/api/admin/task/" + kind, kind === "train" ? { view: $("viewSel").value } : {}); watchTask(); pollTask(); }
-  catch (e) { $("taskState").textContent = e.message; if (e.status === 401) { A.loggedIn = false; renderAdmin(); } }
-}
-$("trainBtn").onclick = () => {
-  if (confirm("Train a new model? This rebuilds the dataset from the recorded data and REPLACES the saved model.")) runTask("train");
-};
-$("evalBtn").onclick = () => runTask("evaluate");
-$("cmpBtn").onclick = () => {
-  if (confirm("Compare hands only with hands + face? This trains two models on the same data. It does not replace the saved model.")) runTask("compare");
-};
-
 // ---------------------------------------------------------------- demo (?demo=1)
-async function demoLoop() {              // fake output so you can preview the layout
+async function demoLoop() {              // fake output so you can preview the layout (no model is loaded)
   const signs = ["salamat", "kumusta", "oo", "hindi", "magandang_umaga"];
   const hand = { label: "Right", points: Array.from({ length: 21 }, (_, i) => [0.35 + i * 0.012, 0.8 - i * 0.02]) };
+  showClasses(signs);
   while (S.running) {
     const s = signs[Math.floor(Date.now() / 3000) % signs.length];
-    render({ status: "ok", label: s, confidence: 0.82 + Math.random() * 0.12, threshold: 0.7, hand_present: true,
+    render({ status: "ok", label: s, best_guess: s, confidence: 0.82 + Math.random() * 0.12, hand_present: true,
              hands: [hand], face_available: true, face_detected: S.face, expressions: S.face ? ["Smile"] : null,
-             expression_scores: null, expression_threshold: 50, record: null });
+             expression_scores: null, expression_threshold: 50 });
     await sleep(200);
   }
 }
-
-renderAdmin();
-refreshStatus();
 </script>
 </body>
 </html>
