@@ -1,0 +1,3 @@
+
+[tool.vercel]
+entrypoint = "FSL_Recognition.web_app:app"
