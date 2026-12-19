@@ -35,7 +35,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 from flask import Flask, abort, jsonify, request, send_from_directory
+from pathlib import Path
+import sys
 
+_PKG_DIR = str(Path(__file__).resolve().parent)
+if _PKG_DIR not in sys.path:
+    sys.path.insert(0, _PKG_DIR)
 from src import config
 from src.collect_data import CollectionError, Collector
 from src.expressions import (EXPRESSION_THRESHOLD, detect_expressions, expression_scores,
