@@ -1,0 +1,12 @@
+﻿[project]
+name = "fsl-recognition"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+  "flask",
+  "numpy",
+  "opencv-python-headless",
+]
+
+[tool.vercel]
+entrypoint = "FSL_Recognition.web_app:app"
