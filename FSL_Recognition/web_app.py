@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 from functools import wraps
 from pathlib import Path
 
-import cv2
+
 import numpy as np
 from flask import Flask, abort, jsonify, request, send_from_directory
 from pathlib import Path
